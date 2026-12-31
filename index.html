@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حاسبة التغذية العلاجية للكلاب والقطط</title>
+<meta name="claude:search" content="حاسبة تغذية علاجية للكلاب والقطط: كلى، سكري، كريستالات ستروفايت وأوكسالات، حساسية، والحالات المشتركة. Pet therapeutic diet calculator.">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef5f3;--card:#fff;--ink:#14282d;--mute:#4d666b;--line:#c3d5d1;--pri:#0f5c63;--bad:#b42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1b1e;--card:#17272b;--ink:#e6f1ef;--mute:#9db5b8;--line:#2f474c;--pri:#6fd0cc;--bad:#ff8a80}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1b1e;--card:#17272b;--ink:#e6f1ef;--mute:#9db5b8;--line:#2f474c;--pri:#6fd0cc;--bad:#ff8a80}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Alexandria,system-ui,Tahoma,sans-serif}
+main{max-width:560px;margin:auto;padding:16px}
+h1{font-size:1.35rem;font-weight:800;margin:0}
+h2{font-size:1rem;margin:20px 0 8px}
+h3{font-size:.92rem;margin:14px 0 6px;color:var(--pri)}
+p{color:var(--mute);margin:6px 0 14px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.full{grid-column:1 / -1}
+label{font-size:.82rem;color:var(--mute)}
+input,select,button{display:block;width:100%;font:inherit;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+input[type=checkbox]{display:inline;width:auto}
+button{margin:0 0 12px;color:var(--pri);font-weight:600;cursor:pointer}
+[hidden]{display:none}
+.tag{background:var(--card);border:2px solid var(--ink);padding:14px;margin-top:18px}
+.big{font-size:2.8rem;font-weight:800;color:var(--pri);border-bottom:8px solid var(--ink)}
+.big small{font-size:.9rem;color:var(--ink)}
+.row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:7px 0}
+.row b{text-align:left}
+.urgent{color:var(--bad);font-weight:600}
+.note-box{font-size:.85rem;background:var(--bg);border-inline-start:3px solid var(--pri);padding:8px 10px;margin:10px 0;color:var(--ink)}
+.warn-box{font-size:.85rem;background:var(--bg);border-inline-start:3px solid var(--bad);padding:8px 10px;margin:10px 0;color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:.85rem;margin:8px 0}
+th,td{border:1px solid var(--line);padding:6px;text-align:center}
+th{background:var(--bg);font-weight:600}
+ul{padding-inline-start:18px;margin:8px 0}
+li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<main>
+<h1>حاسبة التغذية العلاجية</h1>
+<p>للكلى المزمنة، السكري، كريستالات المسالك البولية، الحساسية الغذائية، والحالات المشتركة. أداة مساعدة للطبيب البيطري، وأرقام البروتين والفوسفور تقديرية.</p>
+<button id="ex">جرّب بمثال</button>
+<div class="g">
+<label>النوع<select id="sp"><option value="cat">قط</option><option value="dog">كلب</option></select></label>
+<label>الوزن (كجم)<input id="w" type="number" inputmode="decimal" step="0.1"></label>
+<label>حالة الجسم BCS<select id="bcs"></select></label>
+<label class="full">الحالة المرضية
+  <select id="c">
+    <option value="healthy">سليم</option>
+    <option value="ckd">كلى (CKD)</option>
+    <option value="diabetes">سكري</option>
+    <option value="struvite">كريستالات ستروفايت (Struvite Crystals)</option>
+    <option value="oxalate">كريستالات أوكسالات (Oxalate Crystals)</option>
+    <option value="allergy">حساسية غذائية</option>
+    <option value="ckd_diabetes">كلى وسكري</option>
+    <option value="ckd_allergy">كلى وحساسية</option>
+    <option value="ckd_struvite">كلى وستروفايت (Struvite)</option>
+    <option value="ckd_oxalate">كلى وأوكسالات (Oxalate)</option>
+  </select>
+</label>
+<label class="k">مرحلة IRIS<select id="st"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+<label class="k">فوسفور الدم mg/dL<input id="ph" type="number" inputmode="decimal" step="0.1"></label>
+<label class="k"><input id="pr" type="checkbox"> بيلة بروتينية</label>
+<label><input id="neu" type="checkbox" checked> معقّم</label>
+</div>
+<div id="out" aria-live="polite"></div>
+<div id="guide" aria-live="polite"></div>
+
+<h2>افحص علبة الأكل</h2>
+<p>أرقام العلبة كما تُقدَّم، ويفضّل التحليل الفعلي من الشركة. أدخل الرطوبة لحساب النسب على المادة الجافة للويت فود.</p>
+<div class="g">
+<label>kcal لكل 100 جم<input id="fk" type="number" inputmode="decimal"></label>
+<label>رطوبة % (للويت فود)<input id="fm" type="number" inputmode="decimal" placeholder="مثلاً 80"></label>
+<label>بروتين %<input id="fp" type="number" inputmode="decimal"></label>
+<label>فوسفور %<input id="fph" type="number" inputmode="decimal"></label>
+<label>كربوهيدرات %<input id="fc" type="number" inputmode="decimal"></label>
+</div>
+<div id="food" aria-live="polite"></div>
+</main>
+<script>
+const CKD={cat:[0,[75,100,1.2,2],[70,90,1,1.6],[65,80,.9,1.3],[60,75,.8,1.2]],dog:[0,[55,75,1.2,2],[45,60,.8,1.3],[35,50,.6,1.1],[30,45,.5,1]]};
+const PMAX=[0,4.6,4.6,5,6];
+
+// نسب الأكل البيتي (من الوزن بعد السلق): [بروتين, نشويات, خضار, دهون]
+const HOME={
+  cat:{
+    ckd:[55,25,10,10],
+    diabetes:[90,0,5,5],
+    ckd_diabetes:[70,0,20,10],
+    struvite:[70,15,10,5],
+    oxalate:[65,20,10,5],
+    allergy:[75,15,5,5],
+    ckd_allergy:[55,25,10,10],
+    ckd_struvite:[55,25,10,10],
+    ckd_oxalate:[50,30,10,10]
+  },
+  dog:{
+    ckd:[20,60,15,5],
+    diabetes:[40,25,30,5],
+    ckd_diabetes:[20,40,35,5],
+    struvite:[30,45,20,5],
+    oxalate:[25,50,20,5],
+    allergy:[35,45,15,5],
+    ckd_allergy:[20,60,15,5],
+    ckd_struvite:[20,60,15,5],
+    ckd_oxalate:[18,62,15,5]
+  }
+};
+
+// نطاقات الويت فود على المادة الجافة (DM)
+const WET_DM={
+  cat:{
+    ckd:{p:'28-35%',ph:'0.3-0.6%',c:'عادي',pR:[28,35],phR:[.3,.6],cR:[null,null]},
+    diabetes:{p:'45%+',ph:'بدون تقييد',c:'أقل من 15%',pR:[45,null],phR:[null,null],cR:[null,15]},
+    ckd_diabetes:{p:'36-45%',ph:'0.45-0.7%',c:'أقل من 15%',pR:[36,45],phR:[.45,.7],cR:[null,15]},
+    struvite:{p:'35-45%',ph:'0.5-0.8%',c:'عادي',pR:[35,45],phR:[.5,.8],cR:[null,null]},
+    oxalate:{p:'32-42%',ph:'0.5-0.8%',c:'عادي',pR:[32,42],phR:[.5,.8],cR:[null,null]},
+    allergy:{p:'32-42%',ph:'عادي',c:'مصدر جديد',pR:[32,42],phR:[null,null],cR:[null,null]},
+    ckd_allergy:{p:'28-35%',ph:'0.3-0.6%',c:'مصدر جديد',pR:[28,35],phR:[.3,.6],cR:[null,null]},
+    ckd_struvite:{p:'28-35%',ph:'0.3-0.6%',c:'عادي',pR:[28,35],phR:[.3,.6],cR:[null,null]},
+    ckd_oxalate:{p:'26-34%',ph:'0.3-0.55%',c:'عادي',pR:[26,34],phR:[.3,.55],cR:[null,null]}
+  },
+  dog:{
+    ckd:{p:'14-21%',ph:'0.2-0.5%',c:'عادي',pR:[14,21],phR:[.2,.5],cR:[null,null]},
+    diabetes:{p:'25%+',ph:'بدون تقييد',c:'ثابت + ألياف',pR:[25,null],phR:[null,null],cR:[null,null]},
+    ckd_diabetes:{p:'15-22%',ph:'0.2-0.5%',c:'ثابت',pR:[15,22],phR:[.2,.5],cR:[null,null]},
+    struvite:{p:'16-24%',ph:'0.25-0.5%',c:'عادي',pR:[16,24],phR:[.25,.5],cR:[null,null]},
+    oxalate:{p:'15-22%',ph:'0.25-0.5%',c:'عادي',pR:[15,22],phR:[.25,.5],cR:[null,null]},
+    allergy:{p:'20-28%',ph:'عادي',c:'مصدر جديد',pR:[20,28],phR:[null,null],cR:[null,null]},
+    ckd_allergy:{p:'14-21%',ph:'0.2-0.5%',c:'مصدر جديد',pR:[14,21],phR:[.2,.5],cR:[null,null]},
+    ckd_struvite:{p:'14-21%',ph:'0.2-0.5%',c:'عادي',pR:[14,21],phR:[.2,.5],cR:[null,null]},
+    ckd_oxalate:{p:'13-20%',ph:'0.2-0.45%',c:'عادي',pR:[13,20],phR:[.2,.45],cR:[null,null]}
+  }
+};
+
+const $=id=>document.getElementById(id);
+const num=id=>$(id).value===''?null:+$(id).value;
+const f=n=>+n.toFixed(2);
+const range=([a,b])=>a==null&&b==null?'غير محدد':a==null?`حتى ${f(b)}`:b==null?`${f(a)} على الأقل`:`من ${f(a)} إلى ${f(b)}`;
+const row=(k,v)=>`<div class="row"><span>${k}</span><b>${v}</b></div>`;
+for(let i=1;i<=9;i++)$('bcs').add(new Option(i,i,i===5,i===5));
+
+function plan(){
+  const sp=$('sp').value,cat=sp==='cat',c=$('c').value,w=num('w'),bcs=+$('bcs').value;
+  const ckd=c.includes('ckd');
+  const dm=c.includes('diabetes');
+  const str=c.includes('struvite');
+  const ox=c.includes('oxalate');
+  const alg=c.includes('allergy');
+  const st=ckd?+$('st').value:0,pr=ckd&&$('pr').checked;
+  if(w==null||w<.5||w>100)return null;
+
+  const notes=[],urgent=[],neu=$('neu').checked;
+  const ideal=(bcs>5||bcs<4)?w/(1+.1*(bcs-5)):w;
+  let kcal=70*ideal**.75;
+  if(bcs>5&&st<3){kcal*=cat?.8:1;notes.push(`إنقاص وزن تدريجي: ${cat?'0.5 إلى 2':'1 إلى 2'}% أسبوعياً.`)}
+  else{kcal*=cat?(neu?1.2:1.4):(neu?1.6:1.8);if(bcs<4)notes.push('نحافة: زوّد الأكل تدريجياً ولا تستخدم غذاء تخسيس.')}
+
+  let protein=[cat?65:45,null],phos=[1.25,null],carb=[null,null];
+  if(ckd){
+    protein=CKD[sp][pr?Math.min(st+1,4):st].slice(0,2);phos=CKD[sp][st].slice(2);
+    notes.push('راقب الوزن وكتلة العضلات والبوتاسيوم وضغط الدم.');
+    if(num('ph')>PMAX[st])notes.push(`فوسفور الدم أعلى من ${PMAX[st]}: ناقش رابط فوسفات مع الطبيب.`);
+  }
+  if(dm&&cat){
+    if(ckd&&(st>=3||pr))notes.push('الأولوية للغذاء الكلوي، واضبط الإنسولين عليه مع الطبيب.');
+    else{carb=[null,bcs>=8?25:15];protein=ckd?[80,100]:[100,null];notes.push('يفضّل الأكل الرطب قليل الكربوهيدرات.')}
+  }else if(dm)notes.push('ثبّت نوع وكمية الأكل، والألياف أهم من رقم الكربوهيدرات.');
+
+  if(dm){
+    notes.push('وجبتان متساويتان مع مواعيد الإنسولين.','لا تغيّر جرعة الإنسولين بنفسك، وأبلغ الطبيب قبل تغيير الغذاء.');
+    urgent.push('لو رفض الأكل أو تقيأ: اتصل بالطبيب قبل الحقنة.','طوارئ فوراً: ترنح أو رعشة أو تشنج (هبوط سكر)، أو قيء مع خمول شديد (حماض كيتوني).');
+  }
+  if(str){
+    notes.push('ستروفايت: الهدف تقليل المغنيسيوم والفوسفور وجعل البول مائلاً للحموضة (pH ~6.0-6.5) لإذابة الكريستالات، مع زيادة شرب الماء/الأكل الرطب.');
+    if(ckd)notes.push('توازن الكلى والستروفايت: ممنوع الملح الزائد، وتُعطى محمضات البول تحت إشراف الطبيب فقط لتجنب زيادة الحموضة مع مرض الكلى.');
+    urgent.push('طوارئ فوراً: تعذّر التبول أو التبول بنقاط دم أو صراخ في الليتر بوكس (انسداد مجرى البول).');
+  }
+  if(ox){
+    notes.push('أوكسالات: لا تذوب بالأكل وتُمنع بزيادة تخفيف البول (رطوبة عالية وماء متجدد)، وتجنب الأطعمة الغنية بالأوكسالات وحموضة البول الشديدة (pH المستهدف ~6.5-7.0).');
+    if(ckd)notes.push('كلى + أوكسالات: لا تفرط في تقييد الكالسيوم بشكل يضر الكلى، وتابع تحاليل الكالسيوم في الدم باستمرار.');
+    urgent.push('طوارئ فوراً: أي علامة انسداد بول أو عدم خروج بول لأكثر من 12 ساعة.');
+  }
+  if(alg){
+    notes.push('حساسية غذائية: اعتمد نظام الإقصاء (بروتين متحلل Hydrolyzed أو مصدر بروتين جديد لم يأكله الحيوان من قبل) لمدة 8-12 أسبوعاً دون أي مكافآت جانبية.');
+    if(ckd)notes.push('كلى + حساسية: الأولوية لحماية الكلى مع اختيار مصدر بروتين وحيد لا يثير الحساسية أو غذاء علاجي مزدوج (Renal + Hydrolyzed).');
+  }
+  if(cat)urgent.push('القط الذي لا يأكل لمدة 24 ساعة يحتاج طبيباً.');
+  if(c!=='healthy')notes.push('انقل للغذاء الجديد تدريجياً خلال 7 إلى 14 يوماً.');
+
+  return{sp,cat,c,ckd,dm,str,ox,alg,st,pr,neu,ideal,kcal:Math.round(kcal),protein,phos,carb,notes,urgent};
+}
+
+function renderGuide(p){
+  const {sp,cat,c,ckd,dm,str,ox,alg,st,pr,neu}=p;
+  if(c==='healthy'){
+    const brand=cat?(neu?'Purina Pro Plan (نوع Sterilised للمعقّم)':'Purina Pro Plan'):'Purina Pro Plan';
+    return `<div class="tag">
+      <h3>دراي فود للحيوان السليم</h3>
+      <div class="note-box">اختار أكل مكتوب عليه <b>"complete and balanced"</b> لسنّه، من شركة عندها أخصائي تغذية مؤهل ومراقبة جودة.</div>
+      <ul>
+        <li><b>البروتين على الشيكارة:</b> ${cat?'32% أو أكتر.':'22-26% أو أكتر، حسب حجمه وسنّه.'}</li>
+        <li><b>أمثلة ماركات:</b> Royal Canin أو Hill's Science Plan أو ${brand}.</li>
+        <li><b class="urgent">ممنوع للكل:</b> بصل، توم، عنب، زبيب، شوكولاتة، زيليتول، عظم مطبوخ، مكعبات المرقة.</li>
+      </ul>
+    </div>`;
+  }
+
+  const effKey=(cat&&c==='ckd_diabetes'&&(st>=3||pr))?'ckd':c;
+  const h=HOME[sp][effKey];
+  const dmInfo=WET_DM[sp][effKey];
+  const useKidneyWarn=(cat&&c==='ckd_diabetes'&&(st>=3||pr));
+
+  const brands=[];
+  if(c==='ckd_allergy')brands.push('<b>كلى + حساسية:</b> Royal Canin Multifunction Renal + Hydrolyzed Protein (أو Hill\'s k/d بالتنسيق مع الطبيب لمصدر بروتين مناسب).');
+  else if(c==='ckd_struvite')brands.push('<b>كلى + ستروفايت:</b> Royal Canin Multifunction Renal + Urinary S/O (أو نظام كلى مع مراقبة pH البول وزيادة الرطوبة).');
+  else if(c==='ckd_oxalate')brands.push('<b>كلى + أوكسالات:</b> Royal Canin Renal (يدعم قلوية معتدلة ويقلل الأوكسالات) أو Hill\'s k/d، ويفضّل النوع الرطب.');
+  else{
+    if(ckd)brands.push('<b>كلى:</b> Royal Canin Renal أو Hill\'s k/d أو Purina NF. ويت الرينال للقطط بيتباع في مصر.');
+    if(dm&&!useKidneyWarn)brands.push(`<b>سكري:</b> ${cat?'Purina DM أو Hill\'s m/d':'Hill\'s w/d أو Royal Canin Diabetic'}. اتأكد من المتاح عند العيادة.`);
+    if(str)brands.push('<b>ستروفايت:</b> Royal Canin Urinary S/O أو Hill\'s c/d Multicare أو Purina UR.');
+    if(ox)brands.push('<b>أوكسالات:</b> Royal Canin Urinary S/O (يفضّل الرطب) أو Hill\'s c/d Multicare أو Hill\'s u/d (للکلاب حسب تقييم الطبيب).');
+    if(alg)brands.push('<b>حساسية:</b> Royal Canin Hydrolyzed Protein (أو Anallergenic) أو Hill\'s z/d أو Purina HA.');
+  }
+
+  const allow=[];
+  if(ckd)allow.push('<b>كلى:</b> بياض بيض، ورك فراخ من غير عظم (أو بروتين بديل لو مع حساسية)، رز أبيض، كوسة، فاصوليا خضرا. <i>امنع الكبدة والكلاوي والسردين والجبنة واللبن والملح.</i>');
+  if(dm)allow.push(`<b>سكري:</b> فراخ أو لحمة قليلة الدهن${cat?'':'، وللكلاب رز بني أو شعير وقرع'}. <i>امنع السكر والعسل والعيش الأبيض والحلويات.</i>`);
+  if(str)allow.push('<b>ستروفايت:</b> لحم/دجاج قليل الدهن ومطهو جيداً مع ماء سلق غير مملح لزيادة التخفيف. <i>تجنب الأكلات الغنية بالمغنيسيوم والفوسفور (مثل الكبدة والسمك الصغير والألبان).</i>');
+  if(ox)allow.push('<b>أوكسالات:</b> بروتين معتدل وكمية ماء عالية مع كوسة أو أرز أبيض. <i>امنع السبانخ، البطاطا الحلوة، البنجر، القحن الكامل، المكسرات، وجرعات فيتامين C العالية.</i>');
+  if(alg)allow.push('<b>حساسية:</b> اختر <b>مصدر بروتين واحد جديد</b> لم يتناوله الحيوان سابقاً (مثل أرنب، بط، أو رومي) مع مصدر نشويات واحد (أرز أبيض أو بطاطس مسلوقة). <i>امنع الدجاج واللحم البقري والألبان إذا كانت هي المسبب.</i>');
+
+  return `<div class="tag">
+    <h3>دليل الأكل المناسب لحالتك</h3>
+    <div class="warn-box">لو الحيوان مريض، <b>الأكل العلاجي الجاهز أأمن من البيتي</b>. في دراسة على 67 وصفة بيتي لمرضى الكلى، ولا وصفة منهم غطّت كل الاحتياجات. فالنسب اللي تحت تقديرية، والوصفة النهائية لازم تكون من طبيب تغذية بيطري.</div>
+    ${useKidneyWarn?'<div class="note-box"><b>تنبيه:</b> نسبة "قط: الاتنين" للمرحلة 1 و2 بس. في المرحلة 3 و4 أو مع بروتين في البول، امشي على أكل الكلى والطبيب يظبط الإنسولين.</div>':''}
+
+    <h3>الأكل البيتي (من الوزن بعد السلق)</h3>
+    <table>
+      <tr><th>بروتين</th><th>نشويات</th><th>خضار</th><th>دهون</th></tr>
+      <tr><td>${h[0]}%</td><td>${h[1]}%</td><td>${h[2]}%</td><td>${h[3]}%</td></tr>
+    </table>
+    <ul>
+      ${allow.map(t=>`<li>${t}</li>`).join('')}
+      <li><b class="urgent">ممنوع للكل:</b> بصل، توم، عنب، زبيب، شوكولاتة، زيليتول، عظم مطبوخ، مكعبات المرقة.</li>
+      <li><b>مكملات ضرورية:</b> كالسيوم، فيتامينات ومعادن، أوميجا 3${cat?'، وتورين للقطط':''}. الجرعات من الطبيب.</li>
+    </ul>
+
+    <h3>الويت فود (نطاقات المادة الجافة DM)</h3>
+    <p style="font-size:.82rem;margin:2px 0 6px">المعادلة: نسبة العلبة ÷ (100 − الرطوبة) × 100</p>
+    <table>
+      <tr><th>بروتين</th><th>فوسفور</th><th>كربوهيدرات</th></tr>
+      <tr><td>${dmInfo.p}</td><td>${dmInfo.ph}</td><td>${dmInfo.c}</td></tr>
+    </table>
+    <ul>${brands.map(b=>`<li>${b}</li>`).join('')}</ul>
+  </div>`;
+}
+
+function update(){
+  const ckd=$('c').value.includes('ckd');
+  document.querySelectorAll('.k').forEach(e=>e.hidden=!ckd);
+  const p=plan();
+  $('food').innerHTML='';
+  if(!p){
+    $('out').innerHTML='<div class="tag">اكتب وزناً من 0.5 إلى 100 كجم لعرض الخطة.</div>';
+    $('guide').innerHTML='';
+    return;
+  }
+  const day=r=>range(r.map(v=>v==null?null:v*p.kcal/1000));
+  const li=(a,cls)=>a.map(t=>`<li class="${cls}">${t}</li>`).join('');
+  $('out').innerHTML=`<div class="tag"><div class="big">${p.kcal} <small>kcal يومياً</small></div>`
+    +row('الوزن المثالي (كجم)',f(p.ideal))+row('بروتين يومياً (جم)',day(p.protein))+row('فوسفور يومياً (جم)',day(p.phos))
+    +row('بروتين لكل 1000 kcal',range(p.protein))+row('فوسفور لكل 1000 kcal',range(p.phos))+row('كربوهيدرات % من الطاقة',range(p.carb))
+    +`<ul>${li(p.urgent,'urgent')}${li(p.notes,'')}</ul></div>`;
+
+  $('guide').innerHTML=renderGuide(p);
+
+  const k=num('fk'),m=num('fm');
+  let foodHtml='';
+  if(k>0){
+    const check=(name,id,factor,[lo,hi])=>{
+      const x=num(id);if(x==null)return row(name,'لم يُدخل');
+      const v=x*factor/k;
+      return row(name,`${f(v)}: ${lo!=null&&v<lo?'أقل من المطلوب':hi!=null&&v>hi?'أعلى من المطلوب':lo==null&&hi==null?'بدون حد':'مناسب'}`);
+    };
+    foodHtml+=row('الكمية اليومية (جم)',Math.round(p.kcal*100/k))
+      +check('بروتين لكل 1000 kcal','fp',1000,p.protein)+check('فوسفور لكل 1000 kcal','fph',1000,p.phos)+check('كربوهيدرات %','fc',350,p.carb);
+  }
+  if(m!=null&&m>=0&&m<100){
+    const dry=100-m;
+    const effKey=(p.cat&&p.c==='ckd_diabetes'&&(p.st>=3||p.pr))?'ckd':p.c;
+    const dmT=p.c!=='healthy'?WET_DM[p.sp][effKey]:null;
+    const checkDM=(name,id,r)=>{
+      const x=num(id);if(x==null)return row(name,'لم يُدخل');
+      const v=(x/dry)*100;
+      let status='';
+      if(r){
+        const [lo,hi]=r;
+        status=`: ${lo!=null&&v<lo?'أقل من المطلوب':hi!=null&&v>hi?'أعلى من المطلوب':lo==null&&hi==null?'بدون حد':'مناسب'}`;
+      }
+      return row(name,`${f(v)}%${status}`);
+    };
+    foodHtml+=(foodHtml?'<h3>على المادة الجافة (DM)</h3>':'')
+      +checkDM('بروتين (مادة جافة)','fp',dmT?dmT.pR:null)
+      +checkDM('فوسفور (مادة جافة)','fph',dmT?dmT.phR:null)
+      +checkDM('كربوهيدرات (مادة جافة)','fc',dmT?dmT.cR:null);
+  }
+  if(foodHtml)$('food').innerHTML=`<div class="tag">${foodHtml}</div>`;
+}
+$('ex').onclick=()=>{
+  Object.entries({sp:'cat',w:5.5,bcs:7,c:'ckd_struvite',st:2,ph:5.1,fk:100,fm:80,fp:9,fph:.15,fc:3}).forEach(([id,v])=>$(id).value=v);
+  $('neu').checked=true;$('pr').checked=false;update();
+};
+document.addEventListener('input',update);
+update();
+</script>
+</body>
+</html>
